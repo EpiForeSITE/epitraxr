@@ -100,6 +100,29 @@ reshaped2 <- reshape_monthly_wide(df2)
 expect_equal(reshaped2[reshaped2$disease == "A", "Feb"], 0)
 expect_equal(reshaped2[reshaped2$disease == "B", "Jan"], 0)
 
+# Test with all 12 months (regression for #127: numeric vs lexicographic month order)
+df12 <- data.frame(
+  disease = "A",
+  month = 1:12,
+  counts = 101:112
+)
+reshaped12 <- reshape_monthly_wide(df12)
+expect_equal(colnames(reshaped12), c("disease", month.abb))
+expect_equal(as.numeric(reshaped12[1, month.abb]), 101:112)
+
+# Test with non-contiguous months (e.g. Feb and Oct)
+df_sparse <- data.frame(
+  disease = c("A", "B"),
+  month = c(10, 2),
+  counts = c(100, 20)
+)
+reshaped_sparse <- reshape_monthly_wide(df_sparse)
+expect_equal(colnames(reshaped_sparse), c("disease", "Feb", "Oct"))
+expect_equal(reshaped_sparse[reshaped_sparse$disease == "A", "Oct"], 100)
+expect_equal(reshaped_sparse[reshaped_sparse$disease == "A", "Feb"], 0)
+expect_equal(reshaped_sparse[reshaped_sparse$disease == "B", "Feb"], 20)
+expect_equal(reshaped_sparse[reshaped_sparse$disease == "B", "Oct"], 0)
+
 
 # Test reshape_annual_wide() ---------------------------------------------------
 

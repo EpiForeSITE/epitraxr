@@ -153,23 +153,32 @@ format_epitrax_data <- function(data) {
 #' )
 #' reshape_monthly_wide(df)
 reshape_monthly_wide <- function(data) {
-  m_df <- with(data, stats::reshape(
-    merge(
-      data,
-      expand.grid(
-        disease = unique(disease),
-        month = unique(month)
-      ),
-      all = TRUE
+  merged <- merge(
+    data,
+    expand.grid(
+      disease = unique(data$disease),
+      month = unique(data$month),
+      stringsAsFactors = FALSE
     ),
+    all = TRUE
+  )
+  merged <- merged[order(merged$disease, as.integer(merged$month)), ]
+
+  m_df <- stats::reshape(
+    merged,
     direction = "wide",
     idvar = "disease",
     timevar = "month"
-  ))
+  )
   # - Set NA values to 0
   m_df <- set_na_0(m_df)
-  # - Update column names to more human-readable format
-  colnames(m_df) <- c("disease", month.abb[1:(ncol(m_df) - 1)])
+  # - Order and label month columns using actual month numbers
+  if (ncol(m_df) > 1L) {
+    months <- as.integer(sub("^counts\\.", "", colnames(m_df)[-1L]))
+    ord <- order(months)
+    m_df <- m_df[, c(1L, 1L + ord), drop = FALSE]
+    colnames(m_df) <- c("disease", month.abb[months[ord]])
+  }
 
   m_df
 }

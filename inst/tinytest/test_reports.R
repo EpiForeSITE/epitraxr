@@ -120,6 +120,17 @@ expected_result <- data.frame(
 expect_true(is.data.frame(result))
 expect_equivalent(result, expected_result)
 
+# Test all 12 months map to Jan..Dec in chronological order (#127)
+data_12m <- data.frame(
+  disease = "A",
+  year = 2025,
+  month = 1:12,
+  counts = 101:112
+)
+res_12m <- create_report_monthly_counts(data_12m, "A", 2025)
+expect_equal(colnames(res_12m), c("disease", month.abb))
+expect_equal(as.numeric(res_12m[1, month.abb]), 101:112)
+
 
 # Test create_report_monthly_avgs() --------------------------------------------
 
@@ -143,6 +154,21 @@ expected_result <- data.frame(
 
 expect_true(is.data.frame(result))
 expect_equivalent(result, expected_result)
+
+# Test all 12 months map to Jan..Dec in chronological order (#127)
+data_avgs_12m <- data.frame(
+  disease = rep("A", 24),
+  year = rep(c(2024, 2025), each = 12),
+  month = rep(1:12, times = 2),
+  counts = rep(1:12, times = 2)
+)
+res_avgs_12m <- create_report_monthly_avgs(
+  data_avgs_12m,
+  "A",
+  list(rounding_decimals = 1)
+)
+expect_equal(colnames(res_avgs_12m), c("disease", month.abb))
+expect_equal(as.numeric(res_avgs_12m[1, month.abb]), 1:12)
 
 
 # Test create_report_monthly_medians() -----------------------------------------
