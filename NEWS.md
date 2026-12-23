@@ -1,5 +1,6 @@
 # epitraxr (development version)
 
+* Fixed month column ordering and labeling in `reshape_monthly_wide()` so monthly reports map month numbers to `Jan` through `Dec` in chronological order (#127).
 * Added the ForeSITE pkgdown brand and weekly brand-sync workflow.
 
 # epitraxr 0.5.0
